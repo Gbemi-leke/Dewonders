@@ -1,0 +1,59 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Login — {{ SITE_NAME }}</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/admin-login.css' %}">
+</head>
+<body>
+
+<div class="side">
+  <div class="float-blob" style="width:260px;height:260px;background:var(--blue);opacity:0.25;top:-40px;left:-40px;"></div>
+  <div class="float-blob" style="width:200px;height:200px;background:var(--red);opacity:0.2;bottom:20%;left:10%;animation-delay:2s;"></div>
+
+  <div class="logo">
+    <svg width="20" height="16" viewBox="0 0 20 16" fill="none">
+      <path d="M0 0 L5 0 L10 10 L15 0 L20 0 L12 16 L8 16 Z" fill="var(--red)"/>
+      <path d="M0 0 L5 0 L8 6 L5 12 Z" fill="var(--blue)"/>
+    </svg>
+    DE-WONDERS TECH
+  </div>
+  <h1>Manage your site from <span class="accent">one place.</span></h1>
+  <p>Sign in to update the blog, manage uploads, and keep the site content current.</p>
+
+  <svg class="chev-scene" viewBox="0 0 300 240">
+    <path class="chev-part c1" d="M10 10 L70 10 L120 120 L70 230 L10 230 L60 120 Z" fill="var(--blue)" opacity="0.5"/>
+    <path class="chev-part c2" d="M110 10 L170 10 L220 120 L170 230 L110 230 L160 120 Z" fill="white" opacity="0.15"/>
+    <path class="chev-part c3" d="M210 10 L270 10 L300 80 L260 190 L210 230 L250 120 Z" fill="var(--red)" opacity="0.5"/>
+  </svg>
+</div>
+
+<div class="panel">
+  <div class="card">
+    <span class="eyebrow">Admin access</span>
+    <h2>Sign in to the dashboard</h2>
+
+    <form method="post">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="login-error">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div class="field">
+        <label for="{{ form.username.id_for_label }}">Email or username</label>
+        {{ form.username }}
+      </div>
+      <div class="field">
+        <label for="{{ form.password.id_for_label }}">Password</label>
+        {{ form.password }}
+      </div>
+      <button class="btn-login" type="submit">Sign in</button>
+    </form>
+
+    <p class="foot-note"><a href="{% url 'core:home' %}">← Back to website</a></p>
+  </div>
+</div>
+
+</body>
+</html>

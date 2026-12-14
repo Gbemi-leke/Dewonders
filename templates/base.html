@@ -1,0 +1,59 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}{{ SITE_NAME }}{% endblock %}</title>
+<meta name="description" content="{% block meta_description %}De-Wonders Tech — graphics design, UI/UX, web development, digital marketing, product management, AI automation and IT support.{% endblock %}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div id="particles"></div>
+
+<header id="siteHeader">
+  <a class="logo" href="{% url 'core:home' %}">
+    <svg class="chev-wrap" viewBox="0 0 20 16" fill="none">
+      <path d="M0 0 L5 0 L10 10 L15 0 L20 0 L12 16 L8 16 Z" fill="var(--red)"/>
+      <path d="M0 0 L5 0 L8 6 L5 12 Z" fill="var(--blue)"/>
+    </svg>
+    DE-WONDERS TECH
+  </a>
+
+  <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+
+  <nav id="mainNav">
+    <a class="navlink" href="{% url 'core:home' %}#services">Services</a>
+    <a class="navlink {% if request.resolver_match.app_name == 'blog' %}active{% endif %}" href="{% url 'blog:list' %}">Blog</a>
+    <a class="navlink {% if request.resolver_match.view_name == 'core:about' %}active{% endif %}" href="{% url 'core:about' %}">About</a>
+    <a class="navlink {% if request.resolver_match.view_name == 'core:contact' %}active{% endif %}" href="{% url 'core:contact' %}">Contact</a>
+    <a href="{% url 'core:contact' %}" class="cta-btn">Get a quote</a>
+  </nav>
+</header>
+
+{% if messages %}
+<div class="toast-wrap">
+  {% for m in messages %}<div class="toast toast-{{ m.tags }}">{{ m }}</div>{% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+<footer>
+  <span>© {% now "Y" %} {{ SITE_NAME }}</span>
+  <span><a href="mailto:{{ SITE_EMAIL }}">{{ SITE_EMAIL }}</a></span>
+</footer>
+
+<a class="wa-float" href="https://wa.me/{{ SITE_WHATSAPP }}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
+  <span class="ring"></span>
+  <span class="wa-tip">Chat with us</span>
+  <svg viewBox="0 0 32 32" fill="white"><path d="M16 3C9 3 3.3 8.7 3.3 15.7c0 2.5.7 4.8 1.9 6.8L3 29l6.7-2.1c1.9 1 4.1 1.6 6.3 1.6 7 0 12.7-5.7 12.7-12.7C28.7 8.7 23 3 16 3zm0 23.1c-2 0-3.9-.5-5.6-1.5l-.4-.2-4 1.3 1.3-3.9-.3-.4c-1.1-1.8-1.7-3.8-1.7-5.9 0-6 4.9-10.9 10.9-10.9S26.9 9.7 26.9 15.7 22 26.1 16 26.1zm6-8.2c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1s-1.4-.5-2.6-1.6c-1-.9-1.6-2-1.8-2.3-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5s-.7-1.6-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1.1 2.8 1.2 3c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.9-.8 2.1-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.2-.6-.4z"/></svg>
+</a>
+
+<script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

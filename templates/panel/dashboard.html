@@ -1,0 +1,55 @@
+{% extends "panel/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block sub %}Overview of site content and activity{% endblock %}
+{% block actions %}<a class="btn-new" href="{% url 'panel:post_new' %}">+ New blog post</a>{% endblock %}
+{% block content %}
+
+<div class="stat-row">
+  <div class="stat-card"><div class="top"><div class="icon" style="background:rgba(27,143,224,0.12);">📝</div></div><h3>{{ post_count }}</h3><p>Blog posts ({{ published_count }} published)</p></div>
+  <div class="stat-card"><div class="top"><div class="icon" style="background:rgba(232,20,60,0.1);">🖼️</div></div><h3>{{ media_count }}</h3><p>Media uploads</p></div>
+  <div class="stat-card"><div class="top"><div class="icon" style="background:rgba(11,27,58,0.08);">✉️</div>{% if unread_count %}<span class="trend new">{{ unread_count }} new</span>{% endif %}</div><h3>{{ enquiry_count }}</h3><p>Enquiries</p></div>
+  <div class="stat-card"><div class="top"><div class="icon" style="background:rgba(27,143,224,0.12);">🚀</div></div><h3>{{ published_count }}</h3><p>Live on the blog</p></div>
+</div>
+
+<div class="grid-2">
+  <div class="panel-card">
+    <div class="phead"><h3>Media uploads</h3><a href="{% url 'panel:media' %}">Manage all →</a></div>
+    <div class="uploads-grid">
+      {% for m in recent_media %}
+      <div class="upload-thumb" style="background-image:url('{{ m.file.url }}');background-size:cover;background-position:center;"><span>{{ m.title|truncatechars:14 }}</span></div>
+      {% endfor %}
+      <a class="upload-thumb add" href="{% url 'panel:media' %}">+</a>
+    </div>
+  </div>
+
+  <div class="panel-card">
+    <div class="phead"><h3>Recent enquiries</h3><a href="{% url 'panel:enquiries' %}">View all →</a></div>
+    {% for e in recent_enquiries %}
+    <div class="activity-item">
+      <div class="activity-dot" style="background:{% if e.is_read %}var(--navy){% else %}var(--red){% endif %};"></div>
+      <div><div class="txt"><strong>{{ e.name }}</strong> — {{ e.get_topic_display }}</div><div class="time">{{ e.created|timesince }} ago</div></div>
+    </div>
+    {% empty %}<p class="muted">No enquiries yet.</p>{% endfor %}
+  </div>
+</div>
+
+<div class="panel-card">
+  <div class="phead"><h3>Latest blog posts</h3><a href="{% url 'panel:posts' %}">View all →</a></div>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Title</th><th>Status</th><th>Author</th><th>Date</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for p in recent_posts %}
+      <tr>
+        <td class="post-title">{{ p.title }}<span class="excerpt">{{ p.excerpt|truncatechars:70 }}</span></td>
+        <td><span class="status-pill status-{{ p.status }}">{{ p.get_status_display }}</span></td>
+        <td>{% if p.author %}{{ p.author.get_full_name|default:p.author.username }}{% else %}—{% endif %}</td>
+        <td>{{ p.display_date|date:"M j, Y" }}</td>
+        <td class="row-actions"><a class="edit" href="{% url 'panel:post_edit' p.pk %}">Edit</a></td>
+      </tr>
+      {% empty %}<tr><td colspan="5" class="muted">No posts yet. <a class="edit" href="{% url 'panel:post_new' %}">Write the first one →</a></td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+</div>
+{% endblock %}

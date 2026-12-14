@@ -1,0 +1,35 @@
+{% extends "panel/base.html" %}
+{% block title %}Blog posts{% endblock %}
+{% block heading %}Blog posts{% endblock %}
+{% block sub %}Write, edit and publish articles{% endblock %}
+{% block actions %}<a class="btn-new" href="{% url 'panel:post_new' %}">+ New blog post</a>{% endblock %}
+{% block content %}
+<div class="filter-tabs">
+  <a class="{% if not status %}active{% endif %}" href="{% url 'panel:posts' %}">All</a>
+  <a class="{% if status == 'published' %}active{% endif %}" href="?status=published">Published</a>
+  <a class="{% if status == 'draft' %}active{% endif %}" href="?status=draft">Drafts</a>
+</div>
+<div class="panel-card">
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Date</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for p in posts %}
+      <tr>
+        <td class="post-title">{{ p.title }}{% if p.featured %} <span class="star" title="Featured">★</span>{% endif %}<span class="excerpt">{{ p.excerpt|truncatechars:80 }}</span></td>
+        <td>{{ p.category|default:"—" }}</td>
+        <td><span class="status-pill status-{{ p.status }}">{{ p.get_status_display }}</span></td>
+        <td>{{ p.display_date|date:"M j, Y" }}</td>
+        <td class="row-actions">
+          <a class="edit" href="{% url 'panel:post_edit' p.pk %}">Edit</a>
+          <a class="view" href="{{ p.get_absolute_url }}" target="_blank" rel="noopener">View</a>
+          <form method="post" action="{% url 'panel:post_delete' p.pk %}" onsubmit="return confirm('Delete this post permanently?');">{% csrf_token %}<button class="delete" type="submit">Delete</button></form>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="5" class="muted">No posts here yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% include "panel/_pager.html" with page_obj=page_obj %}
+</div>
+{% endblock %}

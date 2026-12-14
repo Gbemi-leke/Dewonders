@@ -1,0 +1,28 @@
+{% extends "panel/base.html" %}
+{% block title %}Uploads{% endblock %}
+{% block heading %}Uploads / media{% endblock %}
+{% block sub %}Images for the site and blog posts{% endblock %}
+{% block content %}
+<form class="panel-card form-card inline-upload" method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  <div class="pf-field"><label for="{{ form.title.id_for_label }}">Title</label>{{ form.title }}{{ form.title.errors }}</div>
+  <div class="pf-field"><label for="{{ form.file.id_for_label }}">Image (max 5 MB)</label>{{ form.file }}{{ form.file.errors }}</div>
+  <button class="btn-new" type="submit">Upload</button>
+</form>
+
+<div class="panel-card">
+  <div class="phead"><h3>Library ({{ items|length }})</h3></div>
+  <div class="media-grid">
+    {% for m in items %}
+    <div class="media-item">
+      <a href="{{ m.file.url }}" target="_blank" rel="noopener"><img src="{{ m.file.url }}" alt="{{ m.title }}" loading="lazy"></a>
+      <div class="media-meta">
+        <strong>{{ m.title }}</strong>
+        <input class="url-copy" readonly value="{{ request.scheme }}://{{ request.get_host }}{{ m.file.url }}" onclick="this.select()">
+        <form method="post" action="{% url 'panel:media_delete' m.pk %}" onsubmit="return confirm('Delete this image?');">{% csrf_token %}<button class="delete" type="submit">Delete</button></form>
+      </div>
+    </div>
+    {% empty %}<p class="muted">Nothing uploaded yet.</p>{% endfor %}
+  </div>
+</div>
+{% endblock %}

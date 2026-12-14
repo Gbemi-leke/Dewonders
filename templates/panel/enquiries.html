@@ -1,0 +1,30 @@
+{% extends "panel/base.html" %}
+{% block title %}Enquiries{% endblock %}
+{% block heading %}Enquiries{% endblock %}
+{% block sub %}Messages from the contact form{% endblock %}
+{% block content %}
+<div class="panel-card">
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>From</th><th>Topic</th><th>Received</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for e in enquiries %}
+      <tr class="{% if not e.is_read %}unread{% endif %}">
+        <td class="post-title">{{ e.name }}
+          <span class="excerpt"><a href="mailto:{{ e.email }}">{{ e.email }}</a>{% if e.phone %} · <a href="https://wa.me/{{ e.phone|cut:'+'|cut:' ' }}" target="_blank" rel="noopener">{{ e.phone }}</a>{% endif %}</span>
+          <details><summary>Read message</summary><p class="msg">{{ e.message|linebreaksbr }}</p></details>
+        </td>
+        <td>{{ e.get_topic_display }}</td>
+        <td>{{ e.created|date:"M j, Y H:i" }}</td>
+        <td class="row-actions">
+          <form method="post" action="{% url 'panel:enquiry_toggle' e.pk %}">{% csrf_token %}<button class="edit" type="submit">{% if e.is_read %}Mark unread{% else %}Mark read{% endif %}</button></form>
+          <form method="post" action="{% url 'panel:enquiry_delete' e.pk %}" onsubmit="return confirm('Delete this enquiry?');">{% csrf_token %}<button class="delete" type="submit">Delete</button></form>
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="4" class="muted">No enquiries yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% include "panel/_pager.html" with page_obj=page_obj %}
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}About — De-Wonders Tech{% endblock %}
+{% block content %}
+<section class="page-hero">
+  <span class="label">// About De-Wonders Tech</span>
+  <h1>One team, <span class="accent">seven disciplines</span>, built to work together.</h1>
+  <p>We started De-Wonders Tech to close the gap between "looks good" and "actually works" — bringing design, development, marketing, and support under one roof for businesses that don't have time to manage five different vendors.</p>
+</section>
+
+<div class="about-split reveal">
+  <div>
+    <span class="label">Our story</span>
+    <h2 style="margin-top:14px;">Why we exist</h2>
+    <p>Most small and growing businesses end up piecing their digital presence together — a designer here, a developer there, nobody talking to each other. Things slip through the cracks.</p>
+    <p>De-Wonders Tech was built to fix that: one accountable team covering design, development, marketing, product, and support, so the pieces actually fit together.</p>
+    <p>Today we work with clients across fintech, e-commerce, and general business web platforms — handling everything from a first landing page to full product builds.</p>
+  </div>
+  <div class="story-graphic">
+    <svg viewBox="0 0 400 380" width="100%" height="100%">
+      <path class="chev-part c1" d="M20 20 L90 20 L150 190 L90 360 L20 360 L80 190 Z" fill="var(--blue)" opacity="0.85"/>
+      <path class="chev-part c2" d="M140 20 L210 20 L270 190 L210 360 L140 360 L200 190 Z" fill="var(--navy)" opacity="0.85"/>
+      <path class="chev-part c3" d="M260 20 L330 20 L390 190 L330 360 L260 360 L320 190 Z" fill="var(--red)" opacity="0.85"/>
+    </svg>
+  </div>
+</div>
+
+<section class="services" style="padding-top:0;">
+  <div class="section-head reveal">
+    <span class="label">Our values</span>
+    <h2>What guides how we work</h2>
+  </div>
+  <div class="values-grid reveal-stagger">
+    <div class="value-card"><div class="vnum">01</div><h4>Ship things that work</h4><p>Polish matters, but function comes first. If it doesn't work reliably, it isn't done.</p></div>
+    <div class="value-card"><div class="vnum">02</div><h4>Plain communication</h4><p>No jargon walls. Clients should always know what's happening and why.</p></div>
+    <div class="value-card"><div class="vnum">03</div><h4>Own the outcome</h4><p>We treat client projects like our own products, not one-off gigs.</p></div>
+    <div class="value-card"><div class="vnum">04</div><h4>Keep learning</h4><p>Tools change fast — we stay current so clients don't have to.</p></div>
+  </div>
+</section>
+
+<section class="stats">
+  <svg class="stats-chevs" viewBox="0 0 400 200" preserveAspectRatio="none">
+    <path d="M0 0 L40 0 L70 100 L40 200 L0 200 L30 100 Z" fill="white"/>
+    <path d="M100 0 L140 0 L170 100 L140 200 L100 200 L130 100 Z" fill="white"/>
+    <path d="M200 0 L240 0 L270 100 L240 200 L200 200 L230 100 Z" fill="white"/>
+    <path d="M300 0 L340 0 L370 100 L340 200 L300 200 L330 100 Z" fill="white"/>
+  </svg>
+  <div class="stats-grid reveal-stagger">
+    <div class="stat"><h3 data-count="120">0</h3><p>Projects delivered</p></div>
+    <div class="stat"><h3 data-count="40">0</h3><p>Clients served</p></div>
+    <div class="stat"><h3 data-count="7">0</h3><p>Core disciplines</p></div>
+    <div class="stat"><h3 data-count="5">0</h3><p>Years in business</p></div>
+  </div>
+</section>
+
+<section class="work">
+  <div class="section-head reveal"><span class="label">Our team</span><h2>The people behind the work</h2></div>
+  <div class="team-grid reveal-stagger">
+    <div class="team-card"><div class="team-avatar"></div><h4>Team member</h4><p>Founder &amp; Lead Developer</p></div>
+    <div class="team-card"><div class="team-avatar"></div><h4>Team member</h4><p>UI / UX Designer</p></div>
+    <div class="team-card"><div class="team-avatar"></div><h4>Team member</h4><p>Digital Marketing Lead</p></div>
+    <div class="team-card"><div class="team-avatar"></div><h4>Team member</h4><p>Product Manager</p></div>
+  </div>
+</section>
+
+<section class="contact reveal">
+  <span class="label">Get in touch</span>
+  <h2 style="margin-top:16px;">Want to work with us? <span class="accent">Let's talk.</span></h2>
+  <a class="btn-primary" href="{% url 'core:contact' %}">Contact De-Wonders Tech</a>
+</section>
+{% endblock %}

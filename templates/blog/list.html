@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Blog — {{ SITE_NAME }}{% endblock %}
+{% block content %}
+
+<section class="page-hero">
+  <span class="label">// Insights &amp; updates</span>
+  <h1>Notes on <span class="accent">design</span>, <span class="accent2">development</span> &amp; growing a business online.</h1>
+  <p>Practical write-ups from the De-Wonders Tech team — design tips, dev notes, and things we've learned building for clients.</p>
+</section>
+
+{% if categories %}
+<div class="filter-row">
+  <a class="chip {% if not active_category %}active{% endif %}" href="{% url 'blog:list' %}">All</a>
+  {% for c in categories %}
+    <a class="chip {% if active_category == c %}active{% endif %}" href="?category={{ c.slug }}">{{ c.name }}</a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if featured %}
+<a class="featured-post reveal" href="{{ featured.get_absolute_url }}"{% if featured.cover %} style="background-image:linear-gradient(135deg,rgba(11,27,58,.88),rgba(14,36,80,.78)),url('{{ featured.cover.url }}');background-size:cover;background-position:center;"{% endif %}>
+  <span class="fp-tag">FEATURED{% if featured.category %} · {{ featured.category.name|upper }}{% endif %}</span>
+  <h2>{{ featured.title }}</h2>
+  <p>{{ featured.excerpt }}</p>
+  <div class="fp-meta">{{ featured.display_date|date:"M j, Y"|upper }} · {{ featured.read_minutes }} MIN READ</div>
+</a>
+{% endif %}
+
+{% if page.object_list %}
+<div class="blog-grid reveal-stagger">
+  {% for post in page.object_list %}
+  <a class="blog-card" href="{{ post.get_absolute_url }}">
+    <div class="thumb"{% if post.cover %} style="background-image:url('{{ post.cover.url }}');background-size:cover;background-position:center;"{% endif %}></div>
+    <div class="body">
+      {% if post.category %}<span class="cat">{{ post.category.name }}</span>{% endif %}
+      <h3>{{ post.title }}</h3>
+      <p>{{ post.excerpt }}</p>
+      <div class="meta">{{ post.display_date|date:"M j, Y"|upper }} · {{ post.read_minutes }} MIN READ</div>
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% elif not featured %}
+<div class="empty-state">
+  <h3>No posts yet</h3>
+  <p>New articles are on the way. In the meantime, <a href="{% url 'core:contact' %}">get in touch</a>.</p>
+</div>
+{% endif %}
+
+{% if page.has_other_pages %}
+<div class="pagination">
+  {% if page.has_previous %}<a class="page-num" href="?page={{ page.previous_page_number }}{% if active_category %}&category={{ active_category.slug }}{% endif %}">←</a>{% endif %}
+  {% for n in page.paginator.page_range %}
+    <a class="page-num {% if n == page.number %}active{% endif %}" href="?page={{ n }}{% if active_category %}&category={{ active_category.slug }}{% endif %}">{{ n }}</a>
+  {% endfor %}
+  {% if page.has_next %}<a class="page-num" href="?page={{ page.next_page_number }}{% if active_category %}&category={{ active_category.slug }}{% endif %}">→</a>{% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

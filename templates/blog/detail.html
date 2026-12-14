@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} — {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}{{ post.excerpt }}{% endblock %}
+{% block content %}
+
+<article class="article">
+  <a class="back-link" href="{% url 'blog:list' %}">← All posts</a>
+  {% if post.status != 'published' %}<div class="draft-banner">Draft preview — only signed-in staff can see this.</div>{% endif %}
+  {% if post.category %}<span class="cat">{{ post.category.name }}</span>{% endif %}
+  <h1>{{ post.title }}</h1>
+  <div class="article-meta">
+    {{ post.display_date|date:"M j, Y" }} · {{ post.read_minutes }} min read{% if post.author %} · {{ post.author.get_full_name|default:post.author.username }}{% endif %}
+  </div>
+  {% if post.cover %}<img class="article-cover" src="{{ post.cover.url }}" alt="{{ post.title }}">{% endif %}
+  <div class="article-body">{{ post.body|linebreaks }}</div>
+
+  <div class="article-cta">
+    <div>
+      <h3>Need help with something like this?</h3>
+      <p>Message us on WhatsApp or send an enquiry.</p>
+    </div>
+    <a class="btn-primary" href="{% url 'core:contact' %}">Talk to us</a>
+  </div>
+</article>
+
+{% if related %}
+<section class="related">
+  <h2>More from the blog</h2>
+  <div class="blog-grid" style="padding:0;">
+    {% for p in related %}
+    <a class="blog-card" href="{{ p.get_absolute_url }}">
+      <div class="thumb"{% if p.cover %} style="background-image:url('{{ p.cover.url }}');background-size:cover;background-position:center;"{% endif %}></div>
+      <div class="body">
+        {% if p.category %}<span class="cat">{{ p.category.name }}</span>{% endif %}
+        <h3>{{ p.title }}</h3>
+        <p>{{ p.excerpt }}</p>
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "panel/base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block heading %}{{ heading }}{% endblock %}
+{% block sub %}Fill in the details, then save as a draft or publish{% endblock %}
+{% block actions %}<a class="btn-ghost-dark" href="{% url 'panel:posts' %}">← Back to posts</a>{% endblock %}
+{% block content %}
+<form class="panel-card form-card" method="post" enctype="multipart/form-data" novalidate>
+  {% csrf_token %}
+  {{ form.non_field_errors }}
+  <div class="pf-field"><label for="{{ form.title.id_for_label }}">Title</label>{{ form.title }}{{ form.title.errors }}</div>
+  <div class="pf-field"><label for="{{ form.excerpt.id_for_label }}">Short summary</label>{{ form.excerpt }}{{ form.excerpt.errors }}</div>
+  <div class="pf-field"><label for="{{ form.body.id_for_label }}">Article</label>{{ form.body }}{{ form.body.errors }}<small>{{ form.body.help_text }}</small></div>
+  <div class="pf-row">
+    <div class="pf-field"><label for="{{ form.category.id_for_label }}">Category</label>{{ form.category }}<small><a href="{% url 'panel:categories' %}">Manage categories</a></small></div>
+    <div class="pf-field"><label for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}</div>
+  </div>
+  <div class="pf-field">
+    <label for="{{ form.cover.id_for_label }}">Cover image</label>
+    {% if form.instance.cover %}<img class="cover-preview" src="{{ form.instance.cover.url }}" alt="">{% endif %}
+    {{ form.cover }}{{ form.cover.errors }}
+  </div>
+  <label class="check"><input type="checkbox" name="featured" {% if form.featured.value %}checked{% endif %}> Feature this post as the big banner on the blog page</label>
+  <div class="form-actions">
+    <button class="btn-new" type="submit">Save post</button>
+    <a class="btn-ghost-dark" href="{% url 'panel:posts' %}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Dashboard{% endblock %} — {{ SITE_NAME }} Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/admin-dashboard.css' %}">
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <a class="logo" href="{% url 'panel:dashboard' %}">
+    <svg width="18" height="14" viewBox="0 0 20 16" fill="none">
+      <path d="M0 0 L5 0 L10 10 L15 0 L20 0 L12 16 L8 16 Z" fill="var(--red)"/>
+      <path d="M0 0 L5 0 L8 6 L5 12 Z" fill="var(--blue)"/>
+    </svg>
+    DE-WONDERS TECH
+  </a>
+
+  <div class="navgroup">
+    <div class="label">Overview</div>
+    <a class="navitem {% if nav == 'dashboard' %}active{% endif %}" href="{% url 'panel:dashboard' %}"><span class="dot-ic"></span> Dashboard</a>
+  </div>
+  <div class="navgroup">
+    <div class="label">Content</div>
+    <a class="navitem {% if nav == 'posts' %}active{% endif %}" href="{% url 'panel:posts' %}"><span class="dot-ic"></span> Blog posts</a>
+    <a class="navitem {% if nav == 'categories' %}active{% endif %}" href="{% url 'panel:categories' %}"><span class="dot-ic"></span> Categories</a>
+    <a class="navitem {% if nav == 'media' %}active{% endif %}" href="{% url 'panel:media' %}"><span class="dot-ic"></span> Uploads / media</a>
+  </div>
+  <div class="navgroup">
+    <div class="label">Business</div>
+    <a class="navitem {% if nav == 'enquiries' %}active{% endif %}" href="{% url 'panel:enquiries' %}"><span class="dot-ic"></span> Enquiries</a>
+  </div>
+  <div class="navgroup">
+    <div class="label">System</div>
+    <a class="navitem" href="{% url 'core:home' %}" target="_blank" rel="noopener"><span class="dot-ic"></span> View website</a>
+    <form method="post" action="{% url 'panel:logout' %}">{% csrf_token %}<button class="navitem as-button" type="submit"><span class="dot-ic"></span> Log out</button></form>
+  </div>
+
+  <div class="sidebar-foot">
+    <div class="avatar"></div>
+    <div class="who"><div class="name">{{ request.user.get_full_name|default:request.user.username }}</div><div class="role">{% if request.user.is_superuser %}Administrator{% else %}Staff{% endif %}</div></div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+      <div>
+        <h1>{% block heading %}Dashboard{% endblock %}</h1>
+        <div class="sub">{% block sub %}{% endblock %}</div>
+      </div>
+    </div>
+    <div class="topbar-right">{% block actions %}{% endblock %}</div>
+  </div>
+
+  <div class="content">
+    {% if messages %}{% for m in messages %}<div class="flash flash-{{ m.tags }}">{{ m }}</div>{% endfor %}{% endif %}
+    {% block content %}{% endblock %}
+  </div>
+</div>
+
+<script src="{% static 'js/admin-panel.js' %}"></script>
+</body>
+</html>

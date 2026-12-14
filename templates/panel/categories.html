@@ -1,0 +1,25 @@
+{% extends "panel/base.html" %}
+{% block title %}Categories{% endblock %}
+{% block heading %}Categories{% endblock %}
+{% block sub %}Group blog posts by topic{% endblock %}
+{% block content %}
+<form class="panel-card form-card inline-upload" method="post" novalidate>
+  {% csrf_token %}
+  <div class="pf-field"><label for="{{ form.name.id_for_label }}">New category</label>{{ form.name }}{{ form.name.errors }}</div>
+  <button class="btn-new" type="submit">Add</button>
+</form>
+<div class="panel-card">
+  <table>
+    <thead><tr><th>Name</th><th>Posts</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for c in items %}
+      <tr>
+        <td class="post-title">{{ c.name }}</td>
+        <td>{{ c.post_set.count }}</td>
+        <td class="row-actions"><form method="post" action="{% url 'panel:category_delete' c.pk %}" onsubmit="return confirm('Delete this category? Posts keep existing but lose the category.');">{% csrf_token %}<button class="delete" type="submit">Delete</button></form></td>
+      </tr>
+      {% empty %}<tr><td colspan="3" class="muted">No categories yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
