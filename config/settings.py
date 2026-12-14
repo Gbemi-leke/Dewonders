@@ -98,3 +98,19 @@ SITE_LOCATION = os.environ.get("SITE_LOCATION", "Ogun State, Nigeria (remote-fri
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+
+# Debug is only ever on locally; Vercel is always production.
+DEBUG = (not ON_VERCEL) and os.environ.get("DJANGO_DEBUG", "1") == "1"
+
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-change-me" if DEBUG else "")
+if not SECRET_KEY:
+    raise RuntimeError("Set the DJANGO_SECRET_KEY environment variable.")
+
+ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
+if ON_VERCEL:
+    ALLOWED_HOSTS += [".vercel.app"]
+    CSRF_TRUSTED_ORIGINS = ["https://*.vercel.app"]
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
