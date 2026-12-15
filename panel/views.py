@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import user_passes_test
 from django.contrib.auth.mixins import UserPassesTestMixin
+from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.views import LoginView
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
@@ -10,7 +11,7 @@ from django.views.generic import CreateView, ListView, UpdateView
 from blog.models import Category, Post
 from core.models import Enquiry, MediaUpload
 
-from .forms import CategoryForm, MediaForm, PostForm, StaffAuthForm
+from .forms import CategoryForm, MediaForm, PostForm, ProfileForm, StaffAuthForm, StaffPasswordForm
 
 staff_required = user_passes_test(lambda u: u.is_active and u.is_staff, login_url="panel:login")
 
@@ -175,3 +176,25 @@ class CategoryDelete(StaffMixin, View):
         get_object_or_404(Category, pk=pk).delete()
         messages.success(request, "Category deleted.")
         return redirect("panel:categories")
+
+
+@staff_required
+def account(request):
+    """Profile details and password change on one page."""
+    profile = ProfileForm(instance=request.user)
+    password = StaffPasswordForm(request.user)
+    if request.method == "POST":
+        if "save_profile" in request.POST:
+            profile = ProfileForm(request.POST, instance=request.user)
+            if profile.is_valid():
+                profile.save()
+                messages.success(request, "Profile updated.")
+                return redirect("panel:account")
+        elif "change_password" in request.POST:
+            password = StaffPasswordForm(request.user, request.POST)
+            if password.is_valid():
+                user = password.save()
+                update_session_auth_hash(request, user)  # keep the user signed in
+                messages.success(request, "Password changed.")
+                return redirect("panel:account")
+    return render(request, "panel/account.html", {"nav": "account", "profile": profile, "password": password})

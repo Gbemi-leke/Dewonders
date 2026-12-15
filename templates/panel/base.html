@@ -35,14 +35,15 @@
   </div>
   <div class="navgroup">
     <div class="label">System</div>
+    <a class="navitem {% if nav == 'account' %}active{% endif %}" href="{% url 'panel:account' %}"><span class="dot-ic"></span> My account</a>
     <a class="navitem" href="{% url 'core:home' %}" target="_blank" rel="noopener"><span class="dot-ic"></span> View website</a>
     <form method="post" action="{% url 'panel:logout' %}">{% csrf_token %}<button class="navitem as-button" type="submit"><span class="dot-ic"></span> Log out</button></form>
   </div>
 
-  <div class="sidebar-foot">
+  <a class="sidebar-foot" href="{% url 'panel:account' %}" title="My account">
     <div class="avatar"></div>
     <div class="who"><div class="name">{{ request.user.get_full_name|default:request.user.username }}</div><div class="role">{% if request.user.is_superuser %}Administrator{% else %}Staff{% endif %}</div></div>
-  </div>
+  </a>
 </aside>
 
 <div class="main">

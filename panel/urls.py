@@ -9,6 +9,7 @@ urlpatterns = [
     path("login/", views.PanelLogin.as_view(), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
     path("", views.dashboard, name="dashboard"),
+    path("account/", views.account, name="account"),
 
     path("posts/", views.PostList.as_view(), name="posts"),
     path("posts/new/", views.PostCreate.as_view(), name="post_new"),

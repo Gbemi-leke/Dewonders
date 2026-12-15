@@ -1,0 +1,30 @@
+{% extends "panel/base.html" %}
+{% block title %}My account{% endblock %}
+{% block heading %}My account{% endblock %}
+{% block sub %}Update your details and password{% endblock %}
+{% block content %}
+<form class="panel-card form-card" method="post" novalidate>
+  {% csrf_token %}
+  <h2 class="card-title">Profile</h2>
+  {{ profile.non_field_errors }}
+  <div class="pf-row">
+    <div class="pf-field"><label for="{{ profile.first_name.id_for_label }}">First name</label>{{ profile.first_name }}{{ profile.first_name.errors }}</div>
+    <div class="pf-field"><label for="{{ profile.last_name.id_for_label }}">Last name</label>{{ profile.last_name }}{{ profile.last_name.errors }}</div>
+    <div class="pf-field"><label for="{{ profile.username.id_for_label }}">Username</label>{{ profile.username }}{{ profile.username.errors }}</div>
+    <div class="pf-field"><label for="{{ profile.email.id_for_label }}">Email</label>{{ profile.email }}{{ profile.email.errors }}</div>
+  </div>
+  <button class="btn-new" type="submit" name="save_profile" value="1">Save profile</button>
+</form>
+
+<form class="panel-card form-card" method="post" novalidate>
+  {% csrf_token %}
+  <h2 class="card-title">Change password</h2>
+  {{ password.non_field_errors }}
+  <div class="pf-field"><label for="{{ password.old_password.id_for_label }}">Current password</label>{{ password.old_password }}{{ password.old_password.errors }}</div>
+  <div class="pf-row">
+    <div class="pf-field"><label for="{{ password.new_password1.id_for_label }}">New password</label>{{ password.new_password1 }}{{ password.new_password1.errors }}</div>
+    <div class="pf-field"><label for="{{ password.new_password2.id_for_label }}">Confirm new password</label>{{ password.new_password2 }}{{ password.new_password2.errors }}</div>
+  </div>
+  <button class="btn-new" type="submit" name="change_password" value="1">Update password</button>
+</form>
+{% endblock %}
