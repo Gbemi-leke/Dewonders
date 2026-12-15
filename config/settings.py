@@ -113,12 +113,20 @@ MEDIA_ROOT = BASE_DIR / "media"
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 
 # Uploaded images (blog covers, media library): Cloudinary in production, local folder otherwise.
-if os.environ.get("CLOUDINARY_URL"):
+_cld = os.environ.get("CLOUDINARY_URL", "").strip().strip("'\"")
+if _cld.startswith("CLOUDINARY_URL="):          # whole "NAME=value" line pasted by mistake
+    _cld = _cld.split("=", 1)[1].strip().strip("'\"")
+if _cld.startswith("cloudinary://"):
+    os.environ["CLOUDINARY_URL"] = _cld
     INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
     STORAGES = {
         "default": {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"},
         "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
     }
+elif _cld:
+    os.environ.pop("CLOUDINARY_URL", None)       # malformed: skip Cloudinary instead of crashing the build
+    import sys
+    print("WARNING: CLOUDINARY_URL must start with cloudinary:// - uploads disabled", file=sys.stderr)
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
