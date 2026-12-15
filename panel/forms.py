@@ -10,7 +10,7 @@ MAX_IMAGE_MB = 5
 
 class StaffAuthForm(AuthenticationForm):
     username = forms.CharField(label="Email or username", widget=forms.TextInput(attrs={
-        "placeholder": "admin@dewonderstech.com", "autofocus": True, "autocomplete": "username"}))
+        "placeholder": "wonderstechofficial@gmail.com", "autofocus": True, "autocomplete": "username"}))
     password = forms.CharField(widget=forms.PasswordInput(attrs={
         "placeholder": "••••••••", "autocomplete": "current-password"}))
 

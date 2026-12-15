@@ -18,7 +18,8 @@ def contact(request):
     if request.method == "POST":
         form = EnquiryForm(request.POST)
         if form.is_valid():
-            form.save()
+            if not form.is_spam():   # bots get the same thank-you but nothing is saved
+                form.save()
             messages.success(request, "Thanks — your message has been sent. We'll get back to you soon.")
             return redirect("core:contact")
     else:

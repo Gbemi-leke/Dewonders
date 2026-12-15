@@ -5,7 +5,9 @@ from .models import Enquiry
 
 class EnquiryForm(forms.ModelForm):
     # Honeypot: real visitors never see or fill this; bots usually do.
-    website = forms.CharField(required=False, widget=forms.TextInput(attrs={"tabindex": "-1", "autocomplete": "off"}))
+    # Named so browsers' autofill never recognises it as a normal field.
+    hp_note = forms.CharField(required=False, label="", widget=forms.TextInput(attrs={
+        "tabindex": "-1", "autocomplete": "off", "data-lpignore": "true", "data-form-type": "other"}))
 
     class Meta:
         model = Enquiry
@@ -19,7 +21,5 @@ class EnquiryForm(forms.ModelForm):
             ),
         }
 
-    def clean_website(self):
-        if self.cleaned_data.get("website"):
-            raise forms.ValidationError("Spam detected.")
-        return ""
+    def is_spam(self):
+        return bool(self.cleaned_data.get("hp_note"))

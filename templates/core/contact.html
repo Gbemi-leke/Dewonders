@@ -28,14 +28,14 @@
     </div>
     <div class="contact-detail">
       <div class="cd-icon">📍</div>
-      <div><div class="cd-label">Based in</div><div class="cd-value">{{ SITE_LOCATION }}</div></div>
+      <div><div class="cd-label">Address</div><div class="cd-value">{{ SITE_LOCATION }}</div></div>
     </div>
   </div>
 
   <div class="contact-form reveal">
     <form method="post" novalidate>
       {% csrf_token %}
-      <div class="hp-field" aria-hidden="true">{{ form.website }}</div>
+      <div class="hp-field" aria-hidden="true">{{ form.hp_note }}</div>
       <div class="form-row">
         <div class="form-field"><label for="{{ form.name.id_for_label }}">Full name</label>{{ form.name }}{% for e in form.name.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>
         <div class="form-field"><label for="{{ form.email.id_for_label }}">Email address</label>{{ form.email }}{% for e in form.email.errors %}<span class="field-error">{{ e }}</span>{% endfor %}</div>

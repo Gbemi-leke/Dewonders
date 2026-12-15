@@ -1,12 +1,24 @@
 from pathlib import Path
 import os
-from urllib.parse import urlparse, unquote
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-change-me-before-deploying")
-DEBUG = os.environ.get("DJANGO_DEBUG", "1") == "1"
-ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+
+# Debug is only ever on locally; Vercel is always production.
+DEBUG = (not ON_VERCEL) and os.environ.get("DJANGO_DEBUG", "1") == "1"
+
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-change-me-before-deploying" if DEBUG else "")
+if not SECRET_KEY:
+    raise RuntimeError("Set the DJANGO_SECRET_KEY environment variable.")
+
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if h.strip()]
+if ON_VERCEL:
+    ALLOWED_HOSTS += [".vercel.app"]
+    CSRF_TRUSTED_ORIGINS = ["https://*.vercel.app"] + [
+        f"https://{h.lstrip('.')}" for h in ALLOWED_HOSTS if "vercel.app" not in h and h not in ("127.0.0.1", "localhost")
+    ]
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -50,20 +62,20 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "config.wsgi.application"
 
-DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
-
-if DATABASE_URL:
-    u = urlparse(DATABASE_URL)
+# Postgres on Vercel (DATABASE_URL), SQLite locally. Vercel's filesystem is read-only, so SQLite can't be used there.
+if os.environ.get("DATABASE_URL"):
+    import urllib.parse
+    _u = urllib.parse.urlparse(os.environ["DATABASE_URL"])
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.postgresql",
-            "NAME": u.path.lstrip("/"),
-            "USER": unquote(u.username or ""),
-            "PASSWORD": unquote(u.password or ""),
-            "HOST": u.hostname,
-            "PORT": u.port or 5432,
-            "OPTIONS": {"sslmode": "require"},
+            "NAME": _u.path.lstrip("/"),
+            "USER": urllib.parse.unquote(_u.username or ""),
+            "PASSWORD": urllib.parse.unquote(_u.password or ""),
+            "HOST": _u.hostname,
+            "PORT": _u.port or 5432,
             "CONN_MAX_AGE": 0,
+            "OPTIONS": {"sslmode": "require"},
         }
     }
 else:
@@ -100,6 +112,14 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 
+# Uploaded images (blog covers, media library): Cloudinary in production, local folder otherwise.
+if os.environ.get("CLOUDINARY_URL"):
+    INSTALLED_APPS += ["cloudinary_storage", "cloudinary"]
+    STORAGES = {
+        "default": {"BACKEND": "cloudinary_storage.storage.MediaCloudinaryStorage"},
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 LOGIN_URL = "panel:login"
@@ -108,27 +128,12 @@ LOGOUT_REDIRECT_URL = "panel:login"
 
 # ---- Company details shown across the site (replace with real ones) ----
 SITE_NAME = "De-Wonders Tech"
-SITE_WHATSAPP = os.environ.get("SITE_WHATSAPP", "2340000000000")  # digits only, with country code
-SITE_EMAIL = os.environ.get("SITE_EMAIL", "hello@dewonderstech.com")
-SITE_PHONE = os.environ.get("SITE_PHONE", "+234 000 000 0000")
-SITE_LOCATION = os.environ.get("SITE_LOCATION", "Ogun State, Nigeria (remote-friendly)")
+SITE_WHATSAPP = os.environ.get("SITE_WHATSAPP", "2348188408402")  # digits only, with country code
+SITE_EMAIL = os.environ.get("SITE_EMAIL", "wonderstechofficial@gmail.com")
+SITE_PHONE = os.environ.get("SITE_PHONE", "+234 818 840 8402")
+SITE_LOCATION = os.environ.get("SITE_LOCATION", "2, Ibadan Street, Along Church Street, Alapere, Ketu, Lagos")
 
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
-
-
-ON_VERCEL = bool(os.environ.get("VERCEL"))
-
-# Debug is only ever on locally; Vercel is always production.
-DEBUG = (not ON_VERCEL) and os.environ.get("DJANGO_DEBUG", "1") == "1"
-
-SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "dev-only-change-me" if DEBUG else "")
-if not SECRET_KEY:
-    raise RuntimeError("Set the DJANGO_SECRET_KEY environment variable.")
-
-ALLOWED_HOSTS = ["127.0.0.1", "localhost"]
-if ON_VERCEL:
-    ALLOWED_HOSTS += [".vercel.app"]
-    CSRF_TRUSTED_ORIGINS = ["https://*.vercel.app"]
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_CONTENT_TYPE_NOSNIFF = True
