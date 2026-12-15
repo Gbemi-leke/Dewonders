@@ -51,7 +51,7 @@ TEMPLATES = [
 WSGI_APPLICATION = "config.wsgi.application"
 
 DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
-print("DB MODE:", "postgres" if DATABASE_URL else "SQLITE (no DATABASE_URL)", flush=True)
+
 if DATABASE_URL:
     u = urlparse(DATABASE_URL)
     DATABASES = {
